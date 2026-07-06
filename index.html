@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AI 실습 워크북 — 변화하는 AI 시대, 흔들림 없이 내 일을 잇다</title>
+<meta name="description" content="경기도일자리재단 경력단절예방 토크콘서트 실습 워크북 · 김덕진 소장 (ITCL)">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#F5F6FB; --card:#FFFFFF; --ink:#1B1D29; --slate:#4A4F63; --steel:#7C8199;
+  --line:#E4E7F2; --blue:#2964FF; --blue-soft:#EAF0FF; --coral:#FF5A4F; --coral-soft:#FFEFED;
+  --purple:#6B47DC; --purple-soft:#F1EDFB; --green:#1F7A2E; --green-soft:#E6F6E8;
+  --r:14px; --maxw:820px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif;
+  background:var(--bg);color:var(--ink);line-height:1.65;font-size:15.5px;word-break:keep-all}
+a{color:var(--blue);text-decoration:none}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+
+/* ── header (compact — no download banner here) */
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.hd-in{max-width:var(--maxw);margin:0 auto;padding:22px 18px 18px}
+.hd-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.hd-logo{background:var(--coral);color:#fff;font-weight:800;font-size:13px;letter-spacing:.12em;padding:5px 11px;border-radius:8px}
+.hd-brand span{font-size:12px;color:var(--steel)}
+h1{font-size:clamp(20px,5.4vw,27px);font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.hd-sub{margin-top:8px;font-size:13px;color:var(--steel)}
+.hd-sub b{color:var(--slate);font-weight:600}
+
+/* ── tab nav: horizontal scroll, momentum, right fade */
+.tabbar-wrap{position:sticky;top:0;z-index:50;background:rgba(245,246,251,.92);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tabbar-shell{position:relative;max-width:var(--maxw);margin:0 auto}
+.tabbar{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;padding:12px 18px}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar-shell::after{content:"";position:absolute;top:0;right:0;bottom:0;width:44px;pointer-events:none;
+  background:linear-gradient(to left,rgba(245,246,251,.95),rgba(245,246,251,0))}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--slate);
+  font-size:13.5px;font-weight:600;padding:9px 15px;border-radius:999px;cursor:pointer;
+  white-space:nowrap;transition:background .15s,color .15s;font-family:inherit}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ── layout */
+main{max-width:var(--maxw);margin:0 auto;padding:22px 18px 80px}
+.pane{display:none;animation:fade .25s ease}
+.pane.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 18px;margin-bottom:16px}
+.eyebrow{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--coral);margin-bottom:8px}
+h2{font-size:19px;font-weight:800;letter-spacing:-.01em;margin-bottom:10px}
+h3{font-size:16px;font-weight:700;margin:18px 0 8px}
+p{color:var(--slate);margin-bottom:10px}
+ul.plain{list-style:none}
+ul.plain li{position:relative;padding-left:16px;color:var(--slate);margin-bottom:7px}
+ul.plain li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;background:var(--blue);border-radius:2px}
+.note{font-size:13px;color:var(--steel)}
+.hl{background:linear-gradient(transparent 62%,#FFE1DE 62%);font-weight:700;color:var(--ink)}
+
+/* ── prompt card + copy */
+.prompt{position:relative;background:#F8F9FE;border:1px solid var(--line);border-radius:12px;
+  padding:14px 14px 12px;margin:12px 0;font-size:14px}
+.prompt .plabel{display:inline-block;font-size:11px;font-weight:700;color:var(--blue);
+  background:var(--blue-soft);padding:3px 9px;border-radius:999px;margin-bottom:8px}
+.prompt pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;color:var(--ink);line-height:1.7}
+.copy{position:absolute;top:10px;right:10px;border:1px solid var(--line);background:#fff;color:var(--slate);
+  font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all .15s}
+.copy.done{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+
+/* before/after */
+.ba{display:grid;gap:10px;margin:12px 0}
+@media(min-width:640px){.ba{grid-template-columns:1fr 1fr}}
+.ba .b,.ba .a{border-radius:12px;padding:13px 14px;font-size:13.5px;line-height:1.65}
+.ba .b{background:#F1F2F8;border:1px solid var(--line)}
+.ba .a{background:var(--blue-soft);border:1px solid #C9D8FF}
+.ba .tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;margin-bottom:7px}
+.ba .b .tag{background:#E0E2EC;color:var(--slate)}
+.ba .a .tag{background:var(--blue);color:#fff}
+
+/* accordion (purple) */
+details{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0;overflow:hidden}
+summary{list-style:none;cursor:pointer;padding:13px 15px;font-weight:700;font-size:14.5px;color:var(--purple);
+  display:flex;justify-content:space-between;align-items:center;background:var(--purple-soft)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:18px;font-weight:600}
+details[open] summary::after{content:"–"}
+details .body{padding:14px 15px}
+
+/* step badge */
+.step{display:flex;gap:12px;margin:14px 0}
+.step .n{flex:0 0 30px;height:30px;background:var(--blue);color:#fff;border-radius:999px;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.step .t b{display:block;font-size:15px;margin-bottom:3px}
+.step .t{font-size:13.5px;color:var(--slate)}
+
+/* download panel (tab 1 only) */
+.dl-panel{background:linear-gradient(135deg,#2964FF,#4A80FF);border-radius:var(--r);padding:20px 18px;color:#fff;margin-bottom:16px}
+.dl-panel h2{color:#fff}
+.dl-panel p{color:rgba(255,255,255,.85);font-size:13.5px}
+.dl-grid{display:grid;gap:9px;margin-top:14px}
+@media(min-width:560px){.dl-grid{grid-template-columns:1fr 1fr}}
+.dl-item{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:12px 13px;color:#fff}
+.dl-item:active{background:rgba(255,255,255,.24)}
+.dl-item .ic{flex:0 0 34px;height:34px;background:#fff;color:var(--blue);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.dl-item b{display:block;font-size:14px}
+.dl-item span{font-size:12px;color:rgba(255,255,255,.8)}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}
+.tbl th{background:#F1F3FA;color:var(--steel);font-weight:700;text-align:left;padding:9px 10px;font-size:12px}
+.tbl td{border-top:1px solid var(--line);padding:10px;color:var(--slate);vertical-align:top}
+.tbl td b{color:var(--ink)}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* checklist */
+.week{border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
+.week .wh{background:var(--blue-soft);padding:11px 14px;font-weight:800;font-size:14px;color:var(--blue)}
+.ck{display:flex;align-items:flex-start;gap:11px;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer}
+.ck input{margin-top:4px;width:18px;height:18px;accent-color:var(--blue);flex:0 0 auto}
+.ck span{font-size:14px;color:var(--slate)}
+.ck input:checked+span{color:var(--steel);text-decoration:line-through}
+.progress{height:10px;background:#E7EAF5;border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:999px;transition:width .3s}
+
+/* callouts */
+.warn{background:var(--coral-soft);border:1px solid #FFD2CE;border-radius:12px;padding:13px 14px;margin:12px 0;font-size:13.5px;color:var(--ink)}
+.warn b{color:var(--coral)}
+.keybox{background:#F8F9FE;border-left:4px solid var(--coral);border-radius:0 10px 10px 0;padding:12px 14px;margin:12px 0;font-size:14px;color:var(--ink)}
+.quote{border-left:4px solid var(--purple);padding:4px 0 4px 14px;margin:14px 0;color:var(--slate);font-size:14.5px}
+
+/* chip links */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips a{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:999px;
+  font-size:13px;font-weight:600;color:var(--slate)}
+.chips a:active{background:var(--blue-soft)}
+
+footer{border-top:1px solid var(--line);background:var(--card)}
+.ft{max-width:var(--maxw);margin:0 auto;padding:22px 18px;font-size:12.5px;color:var(--steel);line-height:1.8}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;
+  font-size:13px;font-weight:600;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;z-index:99}
+.toast.show{opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd-in">
+    <div class="hd-brand"><span class="hd-logo">ITCL</span><span>IT커뮤니케이션연구소 · 김덕진 소장</span></div>
+    <h1>변화하는 AI 시대,<br>흔들림 없이 내 일을 잇다 — 실습 워크북</h1>
+    <div class="hd-sub"><b>경기도일자리재단 경력단절예방 토크콘서트</b> · 2026. 7. 7. 고양아람누리 · 강의가 끝난 뒤에도 이 페이지 하나로 처음부터 끝까지 따라 할 수 있습니다.</div>
+  </div>
+</header>
+
+<div class="tabbar-wrap"><div class="tabbar-shell"><nav class="tabbar" id="tabbar">
+  <button class="tab on" data-p="p1">① 준비 · 파일받기</button>
+  <button class="tab" data-p="p2">② 첫걸음</button>
+  <button class="tab" data-p="p3">③ 일하는 언어</button>
+  <button class="tab" data-p="p4">④ ABA · 메타프롬프팅</button>
+  <button class="tab" data-p="p5">⑤ 재취업 실습</button>
+  <button class="tab" data-p="p6">⑥ 콘텐츠 제작</button>
+  <button class="tab" data-p="p7">⑦ 1인 창업</button>
+  <button class="tab" data-p="p8">⑧ 4주 루틴</button>
+  <button class="tab" data-p="p9">⑨ 자료실</button>
+</nav></div></div>
+
+<main>
+
+<!-- ═══════ ① 준비 ═══════ -->
+<section class="pane on" id="p1">
+  <div class="card">
+    <span class="eyebrow">START HERE</span>
+    <h2>10분이면 준비 끝납니다</h2>
+    <p>오늘 강의에 나온 모든 실습은 <b>무료 버전</b>으로 가능합니다. 유료 결제는 "무료 한도가 아쉬워질 때"가 타이밍입니다.</p>
+    <div class="step"><div class="n">1</div><div class="t"><b>챗GPT 가입 (필수)</b><a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a> — 구글 계정으로 10초 가입. 앱을 설치하면 ⑤탭의 음성 모의면접까지 가능합니다.</div></div>
+    <div class="step"><div class="n">2</div><div class="t"><b>제미나이 · 클로드 가입 (권장)</b><a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a> · <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> — 같은 질문을 세 곳에 던져보고 손에 맞는 걸 고르세요. 소개팅 세 번 하고 결정하는 것과 같습니다.</div></div>
+    <div class="step"><div class="n">3</div><div class="t"><b>아래에서 실습 파일 4개 받기</b>가상의 채용공고·경력·매출·상품 파일입니다. 실명·연락처가 없는 안전한 연습용 데이터예요.</div></div>
+  </div>
+
+  <div class="dl-panel" id="files">
+    <h2>실습 파일받기</h2>
+    <p>휴대폰은 꾹 눌러 저장, PC는 클릭해서 저장하세요. 각 탭의 실습에서 이 파일을 AI에 붙여넣거나 업로드합니다.</p>
+    <div class="dl-grid">
+      <a class="dl-item" href="sample_job_posting.txt" download><span class="ic">TXT</span><span><b>채용공고 샘플</b><span>⑤ 재취업 실습용 가상 공고</span></span></a>
+      <a class="dl-item" href="sample_my_career.txt" download><span class="ic">TXT</span><span><b>내 경력 정리 샘플</b><span>⑤ 자소서·면접 실습용</span></span></a>
+      <a class="dl-item" href="sample_cafe_sales.csv" download><span class="ic">CSV</span><span><b>카페 매출 데이터</b><span>⑦ 데이터 분석 실습용 (6월 한 달)</span></span></a>
+      <a class="dl-item" href="sample_product_info.txt" download><span class="ic">TXT</span><span><b>상품 정보 샘플</b><span>⑥⑦ 상세페이지·SNS 실습용</span></span></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>오늘 배운 도구, 한눈에</h2>
+    <div class="tbl-scroll"><table class="tbl">
+      <tr><th>도구</th><th>성격</th><th>이런 분께</th></tr>
+      <tr><td><b>챗GPT</b></td><td>만능 올라운더 · 음성 · 이미지</td><td>처음 시작, 아이디어</td></tr>
+      <tr><td><b>제미나이</b></td><td>구글 생태계(메일·문서·검색)</td><td>리서치, 구글 사용자</td></tr>
+      <tr><td><b>클로드</b></td><td>긴 문서 · 글쓰기 · 문서 제작</td><td>보고서, 콘텐츠</td></tr>
+      <tr><td><b>그록</b></td><td>X 실시간 트렌드 · 밈</td><td>SNS 마케팅 · 부업</td></tr>
+      <tr><td><b>퍼플렉시티</b></td><td>출처 달린 검색 · 리서치</td><td>시장조사</td></tr>
+      <tr><td><b>젠스파크</b></td><td>조사→문서→슬라이드 원스톱</td><td>올인원 위임</td></tr>
+      <tr><td><b>힉스필드 · 캐럿</b></td><td>AI 영상 올인원 (캐럿은 한글)</td><td>릴스 · 광고 영상</td></tr>
+      <tr><td><b>나노바나나 · 캔바</b></td><td>이미지 · 카드뉴스</td><td>인스타툰 · 홍보물</td></tr>
+    </table></div>
+    <p class="note">전체 링크 모음은 <b>⑨ 자료실</b> 탭에 있습니다.</p>
+  </div>
+
+  <div class="keybox">기억할 한 줄 — <b>AI는 증폭기</b>입니다. 잘하는 사람을 더 잘하게, 시작하는 사람을 더 빨리 시작하게. 오늘 딱 하나만 시켜보면 그게 <b>AI 마일리지 1점</b>입니다.</div>
+</section>
+
+<!-- ═══════ ② 첫걸음 ═══════ -->
+<section class="pane" id="p2">
+  <div class="card">
+    <span class="eyebrow">FIRST STEP</span>
+    <h2>"AI가 뭔지도 모르겠어요" — 여기서 시작하세요</h2>
+    <p>사실 여러분은 이미 AI 사용자입니다. 유튜브 추천, 내비게이션, 번역이 다 AI예요. 생성형 AI는 한 걸음 더 나아가 <span class="hl">'고르는 AI'에서 '만드는 AI'</span>가 된 것뿐입니다. 검색창처럼 단어를 넣지 말고, <b>사람에게 말 걸듯</b> 문장으로 쓰면 됩니다.</p>
+    <p>아래 프롬프트의 <b>복사 버튼</b>을 누르고, 챗GPT에 붙여넣기 해보세요. 그게 첫 마일리지입니다.</p>
+
+    <div class="prompt"><span class="plabel">첫 대화</span><button class="copy">복사</button><pre>안녕! 나는 생성형 AI를 오늘 처음 제대로 써보는 사람이야.
+내가 일상에서 너를 어떻게 활용하면 좋을지,
+쉬운 예시 5가지를 초보자 눈높이로 알려줘.</pre></div>
+
+    <h3>일상에서 바로 써먹는 5가지</h3>
+    <div class="prompt"><span class="plabel">저녁 메뉴 고민</span><button class="copy">복사</button><pre>냉장고에 계란, 두부, 애호박, 김치가 있어.
+아이도 잘 먹을 수 있는 저녁 메뉴 3가지를 추천하고,
+그중 제일 간단한 것 하나는 조리 순서까지 알려줘.</pre></div>
+    <div class="prompt"><span class="plabel">문자 다듬기</span><button class="copy">복사</button><pre>학원 선생님께 보낼 문자야. 예의 바르지만 너무 딱딱하지 않게 다듬어줘.
+"아이가 감기 기운이 있어서 오늘 수업 빠질게요. 보강 가능한가요?"</pre></div>
+    <div class="prompt"><span class="plabel">어려운 안내문 해석</span><button class="copy">복사</button><pre>(안내문이나 계약서 문단을 붙여넣고)
+위 내용을 중학생도 이해할 수 있게 쉬운 말로 설명해줘.
+내가 꼭 확인해야 할 것과 주의할 점을 구분해서 알려줘.</pre></div>
+    <div class="prompt"><span class="plabel">아이 공부 도우미</span><button class="copy">복사</button><pre>초등 3학년 아이에게 '분수'를 설명하려고 해.
+피자와 케이크 예시를 써서, 아이와 5분 동안 함께 해볼 수 있는
+간단한 설명 대본을 만들어줘.</pre></div>
+    <div class="prompt"><span class="plabel">하루 계획 정리</span><button class="copy">복사</button><pre>오늘 할 일: 은행 다녀오기, 마트 장보기, 아이 하원 3시,
+저녁에 이력서 30분 손보기.
+동선과 시간을 고려해서 효율적인 순서로 정리해줘.</pre></div>
+
+    <div class="keybox">감이 오셨나요? 핵심은 <b>"내 상황을 문장으로 말해주는 것"</b>. 상황을 알수록 AI의 답이 좋아집니다. 다음 탭에서 이걸 기술로 만들어 봅니다.</div>
+  </div>
+</section>
+
+<!-- ═══════ ③ 일하는 언어 ═══════ -->
+<section class="pane" id="p3">
+  <div class="card">
+    <span class="eyebrow">PROMPT BASICS</span>
+    <h2>프롬프트는 코딩이 아니라 '일하는 언어'입니다</h2>
+    <p>프롬프트를 잘 쓰는 사람들의 공통점은 <b>일을 조리 있게 시켜본 경험</b>이 있다는 것. 아이 학원 스케줄 짜고, 행사 조율하고, 팀 업무 나눠본 그 경험이 전부 프롬프트 자산입니다. 여러분은 이미 <span class="hl">'일하는 언어'의 원어민</span>인 셈입니다.</p>
+
+    <h3>만능 공식: 역할 + 맥락 + 형식 + 조건</h3>
+    <div class="tbl-scroll"><table class="tbl">
+      <tr><th>요소</th><th>뜻</th><th>예시</th></tr>
+      <tr><td><b>역할</b></td><td>AI에게 씌울 모자</td><td>"너는 10년차 취업 컨설턴트야"</td></tr>
+      <tr><td><b>맥락</b></td><td>내 상황</td><td>"나는 6년 공백 후 재취업을 준비 중이야"</td></tr>
+      <tr><td><b>형식</b></td><td>결과물 모양</td><td>"표로 / 500자로 / 소제목 3개로"</td></tr>
+      <tr><td><b>조건</b></td><td>지켜야 할 것</td><td>"과장 없이 / 존댓말로 / 예시 포함"</td></tr>
+    </table></div>
+
+    <h3>Before / After ① — 블로그 글</h3>
+    <div class="ba">
+      <div class="b"><span class="tag">BEFORE</span>블로그 글 써줘</div>
+      <div class="a"><span class="tag">AFTER</span>너는 10년차 육아 블로거야. 30대 워킹맘 대상으로, 경험담 톤으로, 1,500자, 소제목 3개로 '아이 등원 전쟁을 줄인 아침 루틴' 글을 써줘. 광고 느낌 나는 표현은 빼줘.</div>
+    </div>
+    <div class="prompt"><span class="plabel">After 그대로 복사</span><button class="copy">복사</button><pre>너는 10년차 육아 블로거야. 30대 워킹맘 대상으로, 경험담 톤으로,
+1,500자, 소제목 3개로 '아이 등원 전쟁을 줄인 아침 루틴' 글을 써줘.
+광고 느낌 나는 표현은 빼줘.</pre></div>
+
+    <h3>Before / After ② — 자기소개</h3>
+    <div class="ba">
+      <div class="b"><span class="tag">BEFORE</span>자기소개 써줘</div>
+      <div class="a"><span class="tag">AFTER</span>너는 채용 담당자 출신 커리어 코치야. 유통회사 영업지원 5년 경력, 6년 육아 공백이 있는 지원자가 마케팅 지원 직무에 내는 자기소개 첫 문단을 3가지 버전으로 써줘. 공백을 숨기지 말고 강점으로 연결해줘.</div>
+    </div>
+
+    <h3>Before / After ③ — 부탁 이메일</h3>
+    <div class="ba">
+      <div class="b"><span class="tag">BEFORE</span>정중한 이메일 써줘</div>
+      <div class="a"><span class="tag">AFTER</span>거래처에 납기를 3일 늦춰달라고 부탁하는 이메일이야. 미안함은 담되 저자세는 아니게, 대안(부분 선출고)을 함께 제시하는 구조로, 200자 내외 존댓말로 써줘.</div>
+    </div>
+
+    <h3>나만의 프롬프트 노트 만들기</h3>
+    <p>잘 먹힌 프롬프트는 메모장에 저장해두세요. 이게 <b>3주차 루틴</b>이자, 여러분의 업무 자산이 됩니다.</p>
+    <div class="prompt"><span class="plabel">노트 정리 틀</span><button class="copy">복사</button><pre>[프롬프트 노트]
+· 상황: (언제 쓰는 프롬프트인지)
+· 프롬프트: (전문 붙여넣기)
+· 결과 평가: ★★★★☆ (아쉬웠던 점 한 줄)
+· 다음에 고칠 것:</pre></div>
+  </div>
+</section>
+
+<!-- ═══════ ④ ABA · 메타프롬프팅 ═══════ -->
+<section class="pane" id="p4">
+  <div class="card">
+    <span class="eyebrow">LEVEL UP</span>
+    <h2>ABA — 답하기 전에, 질문하게 만드세요</h2>
+    <p><b>ABA(Ask Before Answer)</b>는 오늘 강의의 핵심 기법입니다. AI에게 "먼저 물어봐"라고 하는 순간, AI는 <span class="hl">점쟁이에서 컨설턴트로</span> 바뀝니다.</p>
+    <div class="ba">
+      <div class="b"><span class="tag">BEFORE · 바로 시키기</span>"자기소개서 써줘" → AI가 내 상황을 모른 채 일반론으로 작성. 어디서 본 듯한 답.</div>
+      <div class="a"><span class="tag">AFTER · ABA</span>"쓰기 전에, 나에게 필요한 걸 먼저 질문해줘" → AI가 경력·직무·강점을 인터뷰한 뒤 작성. 나에게 맞춘 답.</div>
+    </div>
+    <div class="prompt"><span class="plabel">ABA 기본형 (만능)</span><button class="copy">복사</button><pre>자기소개서 초안을 쓰려고 해.
+바로 쓰지 말고, 좋은 초안을 만들기 위해 나에게 필요한 질문을
+5개 이내로 먼저 해줘. 내 답을 들은 다음에 작성해줘.</pre></div>
+    <div class="prompt"><span class="plabel">ABA 응용 — 어떤 요청에든 붙이는 한 줄</span><button class="copy">복사</button><pre>(어떤 요청이든 마지막에 이 문장을 붙이세요)
+→ 시작하기 전에, 결과물의 질을 높이기 위해 나에게 확인할 것이 있다면 먼저 질문해줘.</pre></div>
+  </div>
+
+  <div class="card">
+    <h2>메타프롬프팅 — 프롬프트를 AI에게 만들게 하기</h2>
+    <p>좋은 프롬프트가 안 떠오를 땐, <b>프롬프트 자체를 AI에게 주문</b>하세요. 이것이 메타프롬프팅입니다.</p>
+    <div class="ba">
+      <div class="b"><span class="tag">BEFORE</span>내가 프롬프트를 어떻게 쓸지 혼자 고민 → 막막함</div>
+      <div class="a"><span class="tag">AFTER · 메타프롬프팅</span>"이 목적을 이루는 최고의 프롬프트를 네가 대신 설계해줘" → AI가 전문가 수준 프롬프트를 만들어 줌 → 그걸 복사해 다시 사용</div>
+    </div>
+    <div class="prompt"><span class="plabel">메타프롬프팅 기본형</span><button class="copy">복사</button><pre>나는 인스타그램에 올릴 카드뉴스 문구를 만들고 싶어.
+이 목적을 가장 잘 달성할 수 있는 '프롬프트'를 네가 대신 설계해줘.
+역할·맥락·형식·조건이 모두 들어간 완성형 프롬프트로 만들어 주고,
+내가 빈칸만 채우면 되도록 [빈칸] 표시를 해줘.</pre></div>
+
+    <h3>결합 시연 — ABA × 메타프롬프팅 (오늘의 하이라이트)</h3>
+    <p>두 기법을 합치면 이렇게 됩니다: AI가 <b>나를 인터뷰</b>하고 → 그 답을 바탕으로 <b>나만의 맞춤 프롬프트</b>를 만들어 줍니다. 재취업·창업·콘텐츠 어디에든 통하는 만능 조합입니다.</p>
+    <div class="prompt"><span class="plabel">ABA + 메타 결합형 (강력 추천)</span><button class="copy">복사</button><pre>너는 프롬프트 설계 전문가야.
+나는 [재취업 준비 / 인스타 운영 / 1인 창업] 중 하나를 준비하고 있어.
+
+1단계: 내 상황을 파악하기 위한 질문을 5개 이내로 먼저 해줘.
+2단계: 내 답변을 반영해서, 앞으로 내가 반복해서 쓸 수 있는
+       '나 전용 맞춤 프롬프트' 3개를 설계해줘.
+3단계: 각 프롬프트를 언제 쓰면 좋은지 한 줄씩 설명해줘.</pre></div>
+    <div class="keybox">응답의 86%가 말했듯 <b>"AI 결과물은 최종 답이 아니라 출발점"</b>. 받은 프롬프트도 내 말투로 한 번 고쳐 쓰면 그때부터 진짜 내 것이 됩니다.</div>
+  </div>
+</section>
+
+<!-- ═══════ ⑤ 재취업 ═══════ -->
+<section class="pane" id="p5">
+  <div class="card">
+    <span class="eyebrow">MISSION A</span>
+    <h2>재취업 실습 — AI를 취업 코치로 고용하기</h2>
+    <p>준비물: ① 준비 탭의 <b>채용공고 샘플</b> + <b>내 경력 정리 샘플</b> (본인 상황으로 바꿔도 좋습니다. 단, 실명·연락처는 지우고!)</p>
+
+    <h3>실습 1 · 채용공고 분석</h3>
+    <div class="prompt"><span class="plabel">공고 해부하기</span><button class="copy">복사</button><pre>너는 15년차 채용 담당자야. 아래 채용공고를 분석해서
+1) 이 회사가 진짜 원하는 사람의 특징 3가지
+2) 서류에서 반드시 강조해야 할 키워드 5개
+3) 면접에서 나올 법한 질문 5개
+를 정리해줘.
+
+(여기에 sample_job_posting.txt 내용 붙여넣기)</pre></div>
+
+    <h3>실습 2 · 내 경력 매칭</h3>
+    <div class="prompt"><span class="plabel">공고 × 내 경력 연결</span><button class="copy">복사</button><pre>위 채용공고에 이어서, 아래는 내 경력 정리야.
+내 경험 중 이 공고와 연결되는 것을 찾아
+'경험 → 직무 연결 포인트' 표로 정리해줘.
+학부모회 총무, 공동구매 운영 같은 비공식 경험도 빠뜨리지 마.
+
+(여기에 sample_my_career.txt 내용 붙여넣기)</pre></div>
+
+    <h3>실습 3 · 공백기 리프레이밍 (오늘의 핵심)</h3>
+    <p>공백은 숨기는 게 아니라 <span class="hl">번역</span>하는 겁니다. 40대의 무기는 '업무를 아는 것' — 거기에 AI를 붙이면 프론티어 전문가입니다.</p>
+    <div class="prompt"><span class="plabel">공백 설명 문장 10버전</span><button class="copy">복사</button><pre>나는 육아로 6년 경력 공백이 있어. 이 공백기를
+'멈춘 시간'이 아니라 '역량을 쌓은 시간'으로 설명하는 문장을
+10가지 버전으로 만들어줘.
+- 자소서용(격식) 5개 / 면접 구두 답변용(자연스러움) 5개
+- 학부모회 총무·공동구매 운영·AI 학습 경험을 소재로 활용
+- 변명처럼 들리는 표현은 금지</pre></div>
+
+    <h3>실습 4 · 자기소개서 초안 (ABA 적용)</h3>
+    <div class="prompt"><span class="plabel">ABA 자소서</span><button class="copy">복사</button><pre>지금까지의 대화(공고 분석 + 내 경력)를 바탕으로
+자기소개서 초안을 쓰려고 해.
+쓰기 전에 나에게 확인할 질문을 3개만 먼저 해줘.
+그 다음 '지원동기 / 직무역량 / 입사 후 포부' 3문단, 각 400자로 써줘.</pre></div>
+
+    <h3>실습 5 · 음성 모의면접 (챗GPT 앱)</h3>
+    <p>챗GPT 앱에서 <b>음성 모드</b>를 켜고 아래를 말하세요. 새벽 2시에도 지치지 않는 면접관이 생깁니다.</p>
+    <div class="prompt"><span class="plabel">모의면접 시작 멘트</span><button class="copy">복사</button><pre>지금부터 너는 아까 분석한 채용공고의 면접관이야.
+나를 실전처럼 면접해줘. 한 번에 한 질문씩,
+내 답변이 끝나면 짧은 피드백과 함께 다음 질문으로 넘어가줘.
+압박 질문도 1~2개 섞어줘. 총 7개 질문 후 총평을 해줘.</pre></div>
+
+    <details><summary>더 해보기 — 면접 답변 다듬기 · 처우 협의 준비</summary><div class="body">
+      <div class="prompt"><span class="plabel">답변 업그레이드</span><button class="copy">복사</button><pre>방금 내 답변 중 가장 약했던 것 하나를 골라,
+STAR 구조(상황-과제-행동-결과)로 다시 구성해줘.
+내 실제 경험을 유지하면서 표현만 바꿔줘.</pre></div>
+      <div class="prompt"><span class="plabel">처우 협의 시뮬레이션</span><button class="copy">복사</button><pre>최종 면접 후 처우 협의 단계야. 6년 공백이 있는 재취업자가
+희망 조건(주 4~5일, 시차출퇴근)을 정중하지만 분명하게
+전달하는 대화 시나리오를 만들어줘. 회사 측 예상 반응과
+그에 대한 내 대응까지 포함해줘.</pre></div>
+    </div></details>
+
+    <div class="warn"><b>함께 활용하세요</b> — 여성새로일하기센터의 'AI 오피스 실무자격 과정' 등 무료 교육과 인턴 연계가 있습니다. <a href="https://saeil.mogef.go.kr" target="_blank" rel="noopener">saeil.mogef.go.kr</a> · 경기도 <a href="https://www.dream.go.kr" target="_blank" rel="noopener">꿈날개</a> · <a href="https://www.jobaba.net" target="_blank" rel="noopener">잡아바</a></div>
+  </div>
+</section>
+
+<!-- ═══════ ⑥ 콘텐츠 ═══════ -->
+<section class="pane" id="p6">
+  <div class="card">
+    <span class="eyebrow">MISSION B</span>
+    <h2>콘텐츠 제작 — 혼자서 팀 하나를 굴리는 법</h2>
+    <p>기획팀·디자인팀·영상팀에 AI 직원을 한 명씩 두는 구조입니다. <b>여러분은 편집장만</b> 하시면 됩니다.</p>
+    <div class="tbl-scroll"><table class="tbl">
+      <tr><th>단계</th><th>도구</th><th>역할</th></tr>
+      <tr><td><b>소재 발굴</b></td><td>그록</td><td>실시간 트렌드 · 밈 · 해시태그</td></tr>
+      <tr><td><b>기획 · 이미지</b></td><td>챗GPT · 나노바나나</td><td>콘텐츠 기획 / 인스타툰 · 캐릭터</td></tr>
+      <tr><td><b>카피 · 편집</b></td><td>클로드 · 캔바</td><td>캡션 · 해시태그 / 카드뉴스</td></tr>
+      <tr><td><b>영상</b></td><td>힉스필드 · 캐럿</td><td>릴스 · 광고 영상 · 립싱크</td></tr>
+    </table></div>
+
+    <h3>실습 1 · 그록으로 트렌드 레이더 돌리기</h3>
+    <p><a href="https://grok.com" target="_blank" rel="noopener">grok.com</a>에서 실행. SNS 마케팅의 절반은 타이밍입니다.</p>
+    <div class="prompt"><span class="plabel">오늘의 트렌드 스캔</span><button class="copy">복사</button><pre>지금 X(트위터)에서 한국의 30~40대 여성 사이에
+화제가 되고 있는 주제·밈·해시태그를 10개 찾아줘.
+각 주제마다 '리빙/육아/커리어 계정이 활용할 수 있는
+콘텐츠 아이디어'를 한 줄씩 붙여줘.</pre></div>
+    <div class="warn"><b>주의</b> — 그록은 필터가 느슨한 편입니다. 소재는 얻되, 사실 확인 없이 그대로 게시하지 마세요.</div>
+
+    <h3>실습 2 · 나노바나나로 인스타툰 캐릭터 만들기</h3>
+    <p>제미나이에서 이미지 생성을 요청하세요. 핵심은 <b>캐릭터 시트를 먼저 만들고 유지</b>하는 것.</p>
+    <div class="prompt"><span class="plabel">캐릭터 시트 생성</span><button class="copy">복사</button><pre>인스타툰용 캐릭터를 만들어줘.
+- 40대 초반 여성, 단발머리, 둥근 안경, 민트색 카디건
+- 심플한 2D 라인 드로잉, 따뜻한 파스텔톤, 흰 배경
+- 정면/옆면/뒷면과 기쁨/피곤/놀람 표정이 담긴 캐릭터 시트 1장</pre></div>
+    <div class="prompt"><span class="plabel">같은 캐릭터로 다음 컷</span><button class="copy">복사</button><pre>방금 만든 캐릭터의 외형(단발·둥근 안경·민트 카디건)과
+그림체를 그대로 유지해서, '월요일 아침 등원 준비로
+정신없는 장면'을 4컷 만화 구도로 그려줘. 말풍선 자리는 비워줘.</pre></div>
+
+    <h3>실습 3 · 클로드로 캡션 + 카드뉴스 기획</h3>
+    <div class="prompt"><span class="plabel">캡션·해시태그 세트</span><button class="copy">복사</button><pre>위 4컷 만화(등원 전쟁 에피소드)에 붙일 인스타그램 캡션을 3가지 톤
+(공감형/유머형/정보형)으로 써주고, 도달에 유리한 해시태그를
+인기 5개 + 니치 10개로 나눠서 제안해줘.</pre></div>
+    <div class="prompt"><span class="plabel">카드뉴스 6장 기획 → 캔바로</span><button class="copy">복사</button><pre>'경단 후 재취업 준비 체크리스트'를 주제로
+인스타 카드뉴스 6장을 기획해줘.
+장별로 [헤드카피 / 서브카피 / 이미지 아이디어]를 표로 정리해줘.
+1장은 저장을 부르는 표지, 6장은 팔로우 유도로 마무리.
+→ 이 표를 캔바(canva.com) 템플릿에 붙여넣어 완성하세요.</pre></div>
+
+    <h3>실습 4 · 힉스필드/캐럿으로 첫 영상</h3>
+    <p>영어가 편하면 <a href="https://higgsfield.ai" target="_blank" rel="noopener">higgsfield.ai</a>, 한글이 편하면 <a href="https://carat.im" target="_blank" rel="noopener">캐럿(carat.im)</a>. 이용자의 85%가 SNS 마케터인 도구 — 여러분을 위해 만들어진 도구입니다.</p>
+    <div class="prompt"><span class="plabel">첫 릴스 영상 (이미지→영상)</span><button class="copy">복사</button><pre>(제품 사진이나 아까 만든 캐릭터 이미지를 업로드하고)
+이 이미지를 15초 세로형 릴스 영상으로 만들어줘.
+카메라가 천천히 줌인되고, 따뜻한 아침 햇살 분위기,
+마지막 2초에 텍스트가 들어갈 여백을 남겨줘.</pre></div>
+    <div class="keybox">그림 실력·촬영 장비가 아니라 <b>'무슨 이야기를 할 것인가'</b>가 경쟁력입니다. 나만의 이야기 + 꾸준함, 이 둘만 사람 몫입니다.</div>
+  </div>
+</section>
+
+<!-- ═══════ ⑦ 1인 창업 ═══════ -->
+<section class="pane" id="p7">
+  <div class="card">
+    <span class="eyebrow">MISSION C</span>
+    <h2>1인 창업 실습 — 직원 없이 에이전트로</h2>
+    <p>준비물: ① 준비 탭의 <b>상품 정보 샘플</b> + <b>카페 매출 CSV</b>. 순서대로 하면 시장조사 → 검증 → 상세페이지 → 데이터 분석까지 하루에 경험합니다.</p>
+
+    <h3>실습 1 · 퍼플렉시티로 시장조사</h3>
+    <p><a href="https://perplexity.ai" target="_blank" rel="noopener">perplexity.ai</a> — 답변마다 출처가 달려서 창업 조사에 안전합니다.</p>
+    <div class="prompt"><span class="plabel">시장조사 (출처 포함)</span><button class="copy">복사</button><pre>한국 온라인 시장에서 '린넨 에코백' 카테고리의
+최근 1년 트렌드를 조사해줘.
+- 주요 판매 채널과 가격대 분포
+- 잘 팔리는 상품들의 공통 소구점
+- 30~40대 여성 구매 후기에서 자주 나오는 불만
+각 항목에 출처를 붙여줘.</pre></div>
+
+    <h3>실습 2 · 젠스파크에 통째로 위임해보기</h3>
+    <p><a href="https://genspark.ai" target="_blank" rel="noopener">genspark.ai</a> — 조사·정리·발표자료까지 원스톱. 예전엔 직원 셋이 하던 일입니다.</p>
+    <div class="prompt"><span class="plabel">원스톱 조사 보고서</span><button class="copy">복사</button><pre>경기도 고양시에서 30~40대 여성을 타깃으로 하는
+소자본 온라인 리빙소품 창업을 검토 중이야.
+시장 규모, 경쟁 강도, 초기 비용 구조, 리스크 3가지를 조사해서
+5장짜리 요약 보고서로 만들어줘.</pre></div>
+
+    <h3>실습 3 · 상세페이지 초안 (ABA 결합)</h3>
+    <div class="prompt"><span class="plabel">상세페이지 만들기</span><button class="copy">복사</button><pre>너는 전환율 높은 상세페이지를 쓰는 카피라이터야.
+아래 상품 정보로 스마트스토어 상세페이지 초안을 쓰되,
+쓰기 전에 나에게 확인할 질문 3개를 먼저 해줘.
+구조: 후킹 헤드라인 → 공감 문제 제기 → 해결(상품 특징) →
+후기 유도 → FAQ 5개 → 구매 버튼 문구
+
+(여기에 sample_product_info.txt 내용 붙여넣기)</pre></div>
+
+    <h3>실습 4 · 매출 데이터 분석 (CSV 업로드)</h3>
+    <p>챗GPT나 클로드에 <b>sample_cafe_sales.csv</b>를 업로드하고 아래를 붙여넣으세요. 엑셀 함수를 몰라도 데이터 분석이 됩니다.</p>
+    <div class="prompt"><span class="plabel">사장님의 첫 데이터 분석</span><button class="copy">복사</button><pre>이 카페의 6월 한 달 매출 데이터야. 사장 입장에서 분석해줘.
+1) 요일별 매출 패턴과 그 이유 추정
+2) 날씨가 매출에 미친 영향
+3) 베스트 메뉴 전략(딸기라떼 시즌 종료 대비 포함)
+4) 7월에 시도할 액션 3가지 — 예상 효과와 함께
+초보 사장도 이해할 수 있게 쉬운 말로 설명해줘.</pre></div>
+
+    <details><summary>더 해보기 — 인스타 론칭 문구 · 패션 제조업 응용</summary><div class="body">
+      <div class="prompt"><span class="plabel">론칭 공지 문구</span><button class="copy">복사</button><pre>위 에코백의 스마트스토어 오픈을 알리는 인스타그램 론칭 게시물을
+써줘. 오픈 기념 혜택(첫 50명 배송비 무료)을 자연스럽게 녹이고,
+저장·공유를 부르는 마지막 문장으로 끝내줘.</pre></div>
+      <div class="prompt"><span class="plabel">패션 제조업 버전</span><button class="copy">복사</button><pre>나는 패션 제조(소규모 의류) 1인 창업을 준비 중이야.
+① 다음 시즌 트렌드 리서치 ② 룩북 이미지 기획
+③ 도매처에 보낼 발주·협의 메일 템플릿
+이 세 가지를 각각 어떤 AI 도구로 어떻게 처리하면 좋을지,
+실행 순서대로 알려줘.</pre></div>
+    </div></details>
+
+    <div class="keybox">AI가 대신 못 해주는 것 하나 — <b>"이걸 왜 파는가"</b>에 대한 여러분의 답. 그게 있는 분에게 AI는 창업 자본금 절반의 가치를 하는 셈입니다.</div>
+  </div>
+</section>
+
+<!-- ═══════ ⑧ 4주 루틴 ═══════ -->
+<section class="pane" id="p8">
+  <div class="card">
+    <span class="eyebrow">ROUTINE</span>
+    <h2>하루 15분, AI 마일리지 적립 루틴</h2>
+    <p>헬스장 등록이 아니라 매일 15분이 몸을 바꿉니다. 체크하면 이 기기에 저장됩니다(브라우저에 따라 저장이 안 될 수 있어요 — 그럴 땐 캡처해두세요).</p>
+    <div class="progress"><i id="bar"></i></div>
+    <p class="note" id="prog-label">0 / 12 완료</p>
+
+    <div class="week"><div class="wh">1주차 — 검색 대신 AI에게 묻기</div>
+      <label class="ck"><input type="checkbox" data-k="c1"><span>② 첫걸음 탭의 프롬프트 3개 이상 직접 실행</span></label>
+      <label class="ck"><input type="checkbox" data-k="c2"><span>궁금한 것이 생길 때 검색창 대신 AI에게 문장으로 묻기 (5회)</span></label>
+      <label class="ck"><input type="checkbox" data-k="c3"><span>챗GPT·제미나이·클로드에 같은 질문을 던지고 답 비교</span></label>
+    </div>
+    <div class="week"><div class="wh">2주차 — 실제 일 하나 위임하기</div>
+      <label class="ck"><input type="checkbox" data-k="c4"><span>역할+맥락+형식+조건 공식으로 업무 지시 1건</span></label>
+      <label class="ck"><input type="checkbox" data-k="c5"><span>ABA("먼저 질문해줘")로 결과물 품질 비교 체험</span></label>
+      <label class="ck"><input type="checkbox" data-k="c6"><span>집안일·행사·업무 중 하나를 AI에게 통째로 맡겨보기</span></label>
+    </div>
+    <div class="week"><div class="wh">3주차 — 나만의 프롬프트 노트</div>
+      <label class="ck"><input type="checkbox" data-k="c7"><span>잘 먹힌 프롬프트 3개를 노트에 저장 (③탭 정리 틀 활용)</span></label>
+      <label class="ck"><input type="checkbox" data-k="c8"><span>메타프롬프팅으로 '나 전용 프롬프트' 1개 설계</span></label>
+      <label class="ck"><input type="checkbox" data-k="c9"><span>그록 or 퍼플렉시티 중 하나를 새로 써보기</span></label>
+    </div>
+    <div class="week"><div class="wh">4주차 — 결과물 하나 완성</div>
+      <label class="ck"><input type="checkbox" data-k="c10"><span>자소서 / 카드뉴스 / 상세페이지 / 짧은 영상 중 1개 완성</span></label>
+      <label class="ck"><input type="checkbox" data-k="c11"><span>완성물을 가족·친구 1명에게 보여주고 피드백 받기</span></label>
+      <label class="ck"><input type="checkbox" data-k="c12"><span>다음 4주 목표 한 줄 쓰기 — 이력서에 들어갈 첫 줄이 됩니다</span></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>조심할 것 두 가지</h2>
+    <div class="warn"><b>① 환각 — AI는 자신 있게 틀립니다.</b> 지원 자격·정책·법률·의료처럼 중요한 정보는 반드시 원 출처를 확인하세요. "출처 링크를 함께 보여줘"라고 요청하는 습관이 좋습니다.</div>
+    <div class="warn"><b>② 개인정보 — 이력서 원본을 그냥 넣지 마세요.</b> 실명·연락처·회사 실명은 지우거나 가명으로 바꾸고, 설정에서 '학습에 데이터 사용 안 함(옵트아웃)'을 확인한 뒤 사용하세요.</div>
+    <div class="keybox">"AI를 믿지 말고, AI와 검증하는 습관" — 결과를 받아들고 <b>'진짜야?'라고 한 번 더 묻는 힘</b>, 그 생각의 근육이 여러분을 대체 불가능하게 만듭니다.</div>
+  </div>
+
+  <div class="card">
+    <h2>마지막 발문 — 내 일, 그리고 내일</h2>
+    <div class="quote">발문 ① 여러분이 AI에게 가장 먼저 맡기고 싶은 '오늘의 일' 하나는 무엇입니까?</div>
+    <div class="quote">발문 ② 1년 뒤의 나는, AI 마일리지를 몇 점 쌓아둔 사람이면 좋겠습니까?</div>
+    <p>내 일(my work)을 지키는 가장 확실한 방법은 내일(tomorrow)을 준비하는 것. <b>먼저 시도하는 사람이 승자입니다.</b></p>
+  </div>
+</section>
+
+<!-- ═══════ ⑨ 자료실 ═══════ -->
+<section class="pane" id="p9">
+  <div class="card">
+    <span class="eyebrow">LINKS</span>
+    <h2>도구 바로가기</h2>
+    <div class="chips">
+      <a href="https://chatgpt.com" target="_blank" rel="noopener">챗GPT</a>
+      <a href="https://gemini.google.com" target="_blank" rel="noopener">제미나이 (나노바나나)</a>
+      <a href="https://claude.ai" target="_blank" rel="noopener">클로드</a>
+      <a href="https://grok.com" target="_blank" rel="noopener">그록</a>
+      <a href="https://perplexity.ai" target="_blank" rel="noopener">퍼플렉시티</a>
+      <a href="https://genspark.ai" target="_blank" rel="noopener">젠스파크</a>
+      <a href="https://higgsfield.ai" target="_blank" rel="noopener">힉스필드</a>
+      <a href="https://carat.im" target="_blank" rel="noopener">캐럿</a>
+      <a href="https://canva.com" target="_blank" rel="noopener">캔바</a>
+    </div>
+    <h3>경기도 공공 자원 (무료)</h3>
+    <div class="chips">
+      <a href="https://www.dream.go.kr" target="_blank" rel="noopener">꿈날개 — 온라인 여성경력개발</a>
+      <a href="https://www.jobaba.net" target="_blank" rel="noopener">잡아바 — 경기도 일자리포털</a>
+      <a href="https://saeil.mogef.go.kr" target="_blank" rel="noopener">여성새로일하기센터</a>
+      <a href="https://www.gjf.or.kr" target="_blank" rel="noopener">경기도일자리재단</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>강의에서 인용한 주요 자료</h2>
+    <ul class="plain" style="font-size:13.5px">
+      <li>과학기술정보통신부, '2025 인터넷이용실태조사', 2026.3 — 생성형 AI 경험 44.5%, 유료 7.9%</li>
+      <li>World Economic Forum, 'Future of Jobs Report 2025', 2025.1 — 대체 9,200만 / 창출 1억 7,000만</li>
+      <li>ILO·NASK, 'Generative AI and Jobs', 2025.5 — 고소득국 여성 노출 9.6% vs 남성 3.5%</li>
+      <li>국가데이터처, '2025 상반기 기혼여성 고용현황', 2025.11 — 경력단절여성 110.5만 명(14.9%)</li>
+      <li>Microsoft, '2026 Work Trend Index', 2026.6 — 프론티어 전문가 격차 58→80%, 한국 12%</li>
+      <li>Stanford HAI, 'AI Index Report 2026', 2026.4 — 한국 이용률 증가폭 세계 1위</li>
+      <li>와우테일, 'AI 에이전트 생태계 지형도', 2026.4 · '힉스필드 유니콘', 2026.1</li>
+      <li>ZDNet Korea·컨슈머인사이트, 국내 AI 이용경험률 조사, 2026.5</li>
+    </ul>
+    <p class="note">수치는 강의 시점(2026.7) 기준이며, AI 서비스는 업데이트가 잦아 세부 기능·요금이 달라질 수 있습니다. 중요한 결정 전에는 반드시 공식 페이지를 확인하세요.</p>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="ft">
+  <b>김덕진</b> · IT커뮤니케이션연구소(ITCL) 소장 · 경기도일자리재단 2026 경력단절예방지원사업 윙크(W-ink) 페스티벌<br>
+  본 워크북의 실습 파일은 모두 가상의 데이터입니다. 실습 시 실제 개인정보를 입력하지 마세요.
+</div></footer>
+
+<div class="toast" id="toast">복사되었습니다</div>
+
+<script>
+// ── tabs
+const tabs=[...document.querySelectorAll('.tab')],panes=[...document.querySelectorAll('.pane')];
+tabs.forEach(t=>t.addEventListener('click',()=>{
+  tabs.forEach(x=>x.classList.remove('on'));panes.forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');document.getElementById(t.dataset.p).classList.add('on');
+  t.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+  window.scrollTo({top:0,behavior:'smooth'});
+}));
+// ── copy buttons
+const toast=document.getElementById('toast');let tt;
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async()=>{
+  const txt=btn.parentElement.querySelector('pre').innerText;
+  try{await navigator.clipboard.writeText(txt);}catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);
+    ta.select();try{document.execCommand('copy');}catch(_){}document.body.removeChild(ta);}
+  btn.classList.add('done');btn.textContent='복사됨';
+  toast.classList.add('show');clearTimeout(tt);
+  tt=setTimeout(()=>{toast.classList.remove('show');btn.classList.remove('done');btn.textContent='복사';},1600);
+}));
+// ── checklist (graceful storage)
+const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},
+             set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+const cks=[...document.querySelectorAll('.ck input')];
+const bar=document.getElementById('bar'),lab=document.getElementById('prog-label');
+function paint(){const d=cks.filter(c=>c.checked).length;
+  bar.style.width=(d/cks.length*100)+'%';lab.textContent=d+' / '+cks.length+' 완료'+(d===cks.length?' 🎉 마일리지 만점!':'');}
+cks.forEach(c=>{if(store.get('gjf_'+c.dataset.k)==='1')c.checked=true;
+  c.addEventListener('change',()=>{store.set('gjf_'+c.dataset.k,c.checked?'1':'0');paint();});});
+paint();
+</script>
+</body>
+</html>
